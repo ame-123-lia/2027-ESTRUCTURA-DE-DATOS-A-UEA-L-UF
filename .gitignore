@@ -1,0 +1,39 @@
+# Caché y compilados de Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Entornos virtuales y variables de entorno
+.venv/
+venv/
+env/
+ENV/
+.env
+.env.*
+
+# Empaquetado y distribución
+build/
+dist/
+*.egg-info/
+
+# Pruebas y cobertura
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Editores e IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Datos locales generados al probar la agenda y logs
+*.log
+CPE01/contactos.csv

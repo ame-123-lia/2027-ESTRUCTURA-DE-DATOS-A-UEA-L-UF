@@ -18,6 +18,7 @@ from contacto import Contacto
 from excepciones import (
     AgendaLlenaError,
     ContactoDuplicadoError,
+    ContactoNoEncontradoError,
     CriterioInvalidoError,
     ErrorValidacionAgenda,
 )
@@ -101,6 +102,41 @@ class TestAgendaTelefonica(unittest.TestCase):
         self.assertAlmostEqual(rep.promedio_edad, 30.0, places=2)
         self.assertAlmostEqual(rep.porcentaje_favoritos, 33.3333, places=2)
 
+    def test_edicion_favorito_eliminacion_y_busqueda_avanzada(self) -> None:
+        self.agenda.registrar_contacto("Ana Vera", "0990000001", "ana@mail.com", "F", "20", "S")
+        self.agenda.registrar_contacto("Carlos Ruiz", "0990000002", "carlos@mail.com", "T", "35", "N")
+        self.agenda.registrar_contacto("Elena Mora", "0990000003", "elena@mail.com", "O", "50", "N")
+
+        # Edición manteniendo su propio teléfono -> válido
+        editado = self.agenda.editar_contacto(1, "Carlos Alberto", "0990000002", "carlos@uea.edu.ec", "T", "36", "S")
+        self.assertEqual(editado.nombres, "Carlos Alberto")
+        self.assertTrue(editado.favorito)
+
+        # Edición intentando usar teléfono de otro contacto -> ContactoDuplicadoError
+        with self.assertRaises(ContactoDuplicadoError):
+            self.agenda.editar_contacto(1, "Carlos Alberto", "0990000001", "carlos@uea.edu.ec", "T", "36", "S")
+
+        # Alternar favorito
+        toggled = self.agenda.alternar_favorito(2)
+        self.assertTrue(toggled.favorito)
+
+        # Búsqueda avanzada combinada + validación rango edad
+        res_av = self.agenda.consultar_avanzado(categoria="T", favorito="S", edad_min="30", edad_max="40")
+        self.assertEqual(len(res_av), 1)
+        self.assertEqual(res_av[0][1].nombres, "Carlos Alberto")
+
+        with self.assertRaises(CriterioInvalidoError):
+            self.agenda.consultar_avanzado(edad_min="50", edad_max="20")
+
+        # Eliminación y desplazamiento del vector fijo
+        eliminado = self.agenda.eliminar_contacto(0)
+        self.assertEqual(eliminado.nombres, "Ana Vera")
+        self.assertEqual(self.agenda.cantidad, 2)
+        self.assertEqual(self.agenda.obtener_contacto_por_indice(0).nombres, "Carlos Alberto")
+
+        with self.assertRaises(ContactoNoEncontradoError):
+            self.agenda.obtener_contacto_por_indice(5)
+
 
 class TestServidorAgendaWeb(unittest.TestCase):
     """Pruebas de integración HTTP end-to-end para las 5 opciones del menú web."""
@@ -180,12 +216,54 @@ class TestServidorAgendaWeb(unittest.TestCase):
             self.assertIn("Coincidencias encontradas: 1", html_cons)
             self.assertIn("María Gómez", html_cons)
 
-        # 6. GET reporte de resumen
+        # 5b. POST consultar_avanzado
+        datos_av = urlencode([("texto", "uea.edu.ec"), ("favorito", "S"), ("edad_min", "20"), ("edad_max", "35")]).encode("utf-8")
+        req_av = Request(f"{self.servidor.url}consultar_avanzado", data=datos_av, method="POST")
+        with urlopen(req_av) as resp:
+            html_av = resp.read().decode("utf-8")
+            self.assertIn("Coincidencias encontradas: 1", html_av)
+
+        # 5c. POST favorito (alternar) y edición
+        req_fav = Request(f"{self.servidor.url}favorito", data=urlencode([("indice", "0")]).encode("utf-8"), method="POST")
+        with urlopen(req_fav) as resp:
+            self.assertIn("quitado de favoritos", resp.read().decode("utf-8"))
+
+        with urlopen(f"{self.servidor.url}?vista=editar&idx=0") as resp:
+            self.assertIn("Editar Contacto #1", resp.read().decode("utf-8"))
+
+        datos_edit = urlencode(
+            [
+                ("indice", "0"),
+                ("nombres", "María Gómez Editada"),
+                ("telefono", "0987654321"),
+                ("correo", "maria@uea.edu.ec"),
+                ("categoria", "F"),
+                ("edad", "29"),
+                ("favorito", "S"),
+            ]
+        ).encode("utf-8")
+        req_edit = Request(f"{self.servidor.url}editar", data=datos_edit, method="POST")
+        with urlopen(req_edit) as resp:
+            html_edit = resp.read().decode("utf-8")
+            self.assertIn("actualizado correctamente", html_edit)
+            self.assertIn("María Gómez Editada", html_edit)
+
+        # 6. GET reporte de resumen (gráficos y KPIs)
         with urlopen(f"{self.servidor.url}?vista=reporte") as resp:
             html_rep = resp.read().decode("utf-8")
             self.assertIn("Matriz 3×2", html_rep)
-            self.assertIn("28.00 años", html_rep)
+            self.assertIn("Distribución por Categoría", html_rep)
+            self.assertIn("29.00 años", html_rep)
             self.assertIn("100.00%", html_rep)
+
+        # 6b. Confirmación y eliminación
+        with urlopen(f"{self.servidor.url}?vista=confirmar_eliminar&idx=0") as resp:
+            self.assertIn("Confirmar Eliminación", resp.read().decode("utf-8"))
+
+        req_del = Request(f"{self.servidor.url}eliminar", data=urlencode([("indice", "0")]).encode("utf-8"), method="POST")
+        with urlopen(req_del) as resp:
+            self.assertIn("eliminado correctamente", resp.read().decode("utf-8"))
+            self.assertEqual(self.agenda.cantidad, 0)
 
         # 7. POST salir
         req_salir = Request(f"{self.servidor.url}salir", data=b"", method="POST")

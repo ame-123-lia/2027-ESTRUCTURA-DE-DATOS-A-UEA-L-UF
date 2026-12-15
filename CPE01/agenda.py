@@ -6,6 +6,7 @@ from contacto import CODIGOS_CATEGORIA, NOMBRES_CATEGORIA, Contacto
 from excepciones import (
     AgendaLlenaError,
     ContactoDuplicadoError,
+    ContactoNoEncontradoError,
     CriterioInvalidoError,
     ErrorValidacionAgenda,
 )
@@ -149,6 +150,75 @@ class AgendaTelefonica:
                 resultado.append(contacto)
         return resultado
 
+    def obtener_contactos_con_indice(self) -> list[tuple[int, Contacto]]:
+        """Retorna pares (indice_vector, Contacto) para operaciones sobre registros."""
+        resultado: list[tuple[int, Contacto]] = []
+        for i in range(self.__cantidad):
+            contacto = self.__contactos[i]
+            if contacto is not None:
+                resultado.append((i, contacto))
+        return resultado
+
+    def obtener_contacto_por_indice(self, indice: str | int) -> Contacto:
+        """Obtiene un contacto validando su índice entero en el vector fijo."""
+        idx = self._validar_indice(indice)
+        contacto = self.__contactos[idx]
+        if contacto is None:
+            raise ContactoNoEncontradoError("El contacto solicitado no existe.")
+        return contacto
+
+    def editar_contacto(
+        self,
+        indice: str | int,
+        nombres: str,
+        telefono: str,
+        correo: str,
+        codigo_categoria: str,
+        edad: str | int,
+        favorito: str | bool,
+    ) -> Contacto:
+        """Valida, verifica teléfono duplicado y actualiza un registro del vector."""
+        idx = self._validar_indice(indice)
+        actualizado = Contacto(nombres, telefono, correo, codigo_categoria, edad, favorito)
+
+        if self._existe_telefono(actualizado.telefono, excluir_indice=idx):
+            raise ContactoDuplicadoError(
+                f"Ya existe otro contacto registrado con el número {actualizado.telefono}."
+            )
+
+        self.__contactos[idx] = actualizado
+        self._recalcular_matriz_resumen()
+        self._guardar_en_archivo()
+        return actualizado
+
+    def eliminar_contacto(self, indice: str | int) -> Contacto:
+        """Elimina un registro del vector desplazando elementos y actualiza la matriz."""
+        idx = self._validar_indice(indice)
+        eliminado = self.__contactos[idx]
+        if eliminado is None:
+            raise ContactoNoEncontradoError("El contacto solicitado no existe.")
+
+        for i in range(idx, self.__cantidad - 1):
+            self.__contactos[i] = self.__contactos[i + 1]
+        self.__contactos[self.__cantidad - 1] = None
+        self.__cantidad -= 1
+
+        self._recalcular_matriz_resumen()
+        self._guardar_en_archivo()
+        return eliminado
+
+    def alternar_favorito(self, indice: str | int) -> Contacto:
+        """Invierte la condición lógica de favorito de un contacto y recalcula."""
+        idx = self._validar_indice(indice)
+        contacto = self.__contactos[idx]
+        if contacto is None:
+            raise ContactoNoEncontradoError("El contacto solicitado no existe.")
+
+        contacto.favorito = not contacto.favorito
+        self._recalcular_matriz_resumen()
+        self._guardar_en_archivo()
+        return contacto
+
     def obtener_matriz_contactos(self) -> list[list[str]]:
         """Construye una matriz N x 8 de texto con todos los registros para visualización."""
         matriz: list[list[str]] = []
@@ -160,6 +230,13 @@ class AgendaTelefonica:
 
     def consultar_por_criterio(self, criterio: str, valor: str) -> list[Contacto]:
         """Busca en el vector de contactos según el criterio indicado."""
+        pares = self.consultar_por_criterio_con_indice(criterio, valor)
+        return [c for _, c in pares]
+
+    def consultar_por_criterio_con_indice(
+        self, criterio: str, valor: str
+    ) -> list[tuple[int, Contacto]]:
+        """Busca por criterio único y devuelve pares (indice_vector, Contacto)."""
         criterio_norm = str(criterio).strip().lower()
         valor_norm = str(valor).strip()
 
@@ -173,14 +250,14 @@ class AgendaTelefonica:
                 "Debe ingresar un valor de búsqueda para realizar la consulta."
             )
 
-        coincidencias: list[Contacto] = []
+        coincidencias: list[tuple[int, Contacto]] = []
 
         if criterio_norm == "nombre":
             patron = valor_norm.lower()
             for i in range(self.__cantidad):
                 c = self.__contactos[i]
                 if c is not None and patron in c.nombres.lower():
-                    coincidencias.append(c)
+                    coincidencias.append((i, c))
 
         elif criterio_norm == "telefono":
             if not valor_norm.isdigit():
@@ -190,7 +267,7 @@ class AgendaTelefonica:
             for i in range(self.__cantidad):
                 c = self.__contactos[i]
                 if c is not None and valor_norm in c.telefono:
-                    coincidencias.append(c)
+                    coincidencias.append((i, c))
 
         elif criterio_norm == "categoria":
             cat_upper = valor_norm.upper()
@@ -203,14 +280,103 @@ class AgendaTelefonica:
             for i in range(self.__cantidad):
                 c = self.__contactos[i]
                 if c is not None and c.codigo_categoria == codigo_objetivo:
-                    coincidencias.append(c)
+                    coincidencias.append((i, c))
 
         elif criterio_norm == "favorito":
             estado_buscado: bool = Contacto.convertir_a_logico(valor_norm)
             for i in range(self.__cantidad):
                 c = self.__contactos[i]
                 if c is not None and c.favorito is estado_buscado:
-                    coincidencias.append(c)
+                    coincidencias.append((i, c))
+
+        return coincidencias
+
+    def consultar_avanzado(
+        self,
+        texto: str = "",
+        telefono: str = "",
+        categoria: str = "",
+        favorito: str = "",
+        edad_min: str = "",
+        edad_max: str = "",
+    ) -> list[tuple[int, Contacto]]:
+        """Filtra el vector combinando múltiples criterios simultáneos."""
+        texto_norm = str(texto).strip().lower()
+        tel_norm = str(telefono).strip()
+        cat_norm = str(categoria).strip().upper()
+        fav_norm = str(favorito).strip().upper()
+        emin_norm = str(edad_min).strip()
+        emax_norm = str(edad_max).strip()
+
+        if (
+            not texto_norm
+            and not tel_norm
+            and not cat_norm
+            and not fav_norm
+            and not emin_norm
+            and not emax_norm
+        ):
+            raise CriterioInvalidoError(
+                "Ingresa al menos un filtro para ejecutar la búsqueda avanzada."
+            )
+
+        if tel_norm and not tel_norm.isdigit():
+            raise CriterioInvalidoError(
+                "El filtro de teléfono debe contener únicamente dígitos numéricos."
+            )
+
+        codigo_objetivo = ""
+        if cat_norm:
+            idx_cat = self._resolver_indice_categoria(cat_norm)
+            if idx_cat == -1:
+                raise CriterioInvalidoError(
+                    "Categoría inválida. Use F (Familia), T (Trabajo) u O (Otro)."
+                )
+            codigo_objetivo = CODIGOS_CATEGORIA[idx_cat]
+
+        estado_fav: bool | None = None
+        if fav_norm:
+            estado_fav = Contacto.convertir_a_logico(fav_norm)
+
+        min_edad: int | None = None
+        max_edad: int | None = None
+        if emin_norm:
+            try:
+                min_edad = int(emin_norm)
+            except ValueError as exc:
+                raise CriterioInvalidoError("La edad mínima debe ser un entero.") from exc
+        if emax_norm:
+            try:
+                max_edad = int(emax_norm)
+            except ValueError as exc:
+                raise CriterioInvalidoError("La edad máxima debe ser un entero.") from exc
+        if min_edad is not None and (min_edad < 1 or min_edad > 120):
+            raise CriterioInvalidoError("La edad mínima debe estar entre 1 y 120.")
+        if max_edad is not None and (max_edad < 1 or max_edad > 120):
+            raise CriterioInvalidoError("La edad máxima debe estar entre 1 y 120.")
+        if min_edad is not None and max_edad is not None and min_edad > max_edad:
+            raise CriterioInvalidoError("La edad mínima no puede superar a la edad máxima.")
+
+        coincidencias: list[tuple[int, Contacto]] = []
+        for i in range(self.__cantidad):
+            c = self.__contactos[i]
+            if c is None:
+                continue
+            if texto_norm and (
+                texto_norm not in c.nombres.lower() and texto_norm not in c.correo.lower()
+            ):
+                continue
+            if tel_norm and tel_norm not in c.telefono:
+                continue
+            if codigo_objetivo and c.codigo_categoria != codigo_objetivo:
+                continue
+            if estado_fav is not None and c.favorito is not estado_fav:
+                continue
+            if min_edad is not None and c.edad < min_edad:
+                continue
+            if max_edad is not None and c.edad > max_edad:
+                continue
+            coincidencias.append((i, c))
 
         return coincidencias
 
@@ -277,8 +443,22 @@ class AgendaTelefonica:
                 columna = 1 if c.favorito else 0
                 self.__matriz_resumen[fila][columna] += 1
 
-    def _existe_telefono(self, telefono: str) -> bool:
+    def _validar_indice(self, indice: str | int) -> int:
+        try:
+            if isinstance(indice, bool):
+                raise ValueError
+            idx = int(str(indice).strip())
+        except (ValueError, TypeError) as exc:
+            raise ContactoNoEncontradoError("El índice de contacto es inválido.") from exc
+
+        if idx < 0 or idx >= self.__cantidad:
+            raise ContactoNoEncontradoError("El contacto solicitado no existe en el vector.")
+        return idx
+
+    def _existe_telefono(self, telefono: str, excluir_indice: int = -1) -> bool:
         for i in range(self.__cantidad):
+            if i == excluir_indice:
+                continue
             c = self.__contactos[i]
             if c is not None and c.telefono == telefono:
                 return True

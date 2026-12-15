@@ -19,3 +19,7 @@ class ContactoDuplicadoError(ErrorAgenda):
 
 class CriterioInvalidoError(ErrorAgenda, ValueError):
     """Se lanza cuando el criterio o valor de consulta no es válido."""
+
+
+class ContactoNoEncontradoError(ErrorAgenda, IndexError):
+    """Se lanza cuando el índice de contacto solicitado no existe en el vector."""

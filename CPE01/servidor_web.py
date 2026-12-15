@@ -1,4 +1,4 @@
-"""Interfaz web y servidor HTTP orientado a objetos para la Agenda Telefónica."""
+"""Interfaz web moderna y servidor HTTP orientado a objetos para la Agenda Telefónica."""
 
 from html import escape
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -19,6 +19,85 @@ def obtener_parametro(pares: list[tuple[str, str]], nombre: str, defecto: str = 
     return defecto
 
 
+class IconosSVG:
+    """Colección de iconos SVG inline reutilizables para la interfaz web."""
+
+    USER_PLUS = (
+        '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+        '<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>'
+        '<circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/>'
+        '<line x1="23" y1="11" x2="17" y2="11"/></svg>'
+    )
+    USERS = (
+        '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+        '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>'
+        '<circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/>'
+        '<path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>'
+    )
+    SEARCH = (
+        '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+        '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>'
+    )
+    CHART = (
+        '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+        '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/>'
+        '<line x1="6" y1="20" x2="6" y2="14"/></svg>'
+    )
+    POWER = (
+        '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+        '<path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>'
+    )
+    EDIT = (
+        '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+        '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>'
+        '<path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>'
+    )
+    TRASH = (
+        '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+        '<polyline points="3 6 5 6 21 6"/>'
+        '<path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'
+        '<line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>'
+    )
+    STAR_SOLID = (
+        '<svg class="ico" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" '
+        'stroke-width="1.5">'
+        '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 '
+        '5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
+    )
+    STAR_OUTLINE = (
+        '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+        '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 '
+        '5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
+    )
+    PHONE = (
+        '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+        '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 '
+        '19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 '
+        '12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27 '
+        'a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>'
+    )
+    PERCENT = (
+        '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+        '<line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/>'
+        '<circle cx="17.5" cy="17.5" r="2.5"/></svg>'
+    )
+    CLOCK = (
+        '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+        '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>'
+    )
+
+
 class PlantillaWeb:
     """Genera las vistas HTML5/CSS3 para el menú web de la Agenda Telefónica."""
 
@@ -28,11 +107,15 @@ class PlantillaWeb:
         agenda: AgendaTelefonica,
         mensaje: str = "",
         tipo_mensaje: str = "",
-        resultados_consulta: list[Contacto] | None = None,
+        resultados_consulta: list[tuple[int, Contacto]] | None = None,
         criterio_actual: str = "nombre",
         valor_actual: str = "",
         hubo_consulta: bool = False,
+        filtros_avanzados: list[str] | None = None,
+        modo_consulta: str = "simple",
         valores_formulario: list[str] | None = None,
+        indice_edicion: int = -1,
+        indice_eliminar: int = -1,
     ) -> str:
         """Renderiza la página completa según la opción seleccionada en el menú."""
         alerta_html = ""
@@ -43,11 +126,22 @@ class PlantillaWeb:
         contenido_html = ""
         if vista_activa == "registrar":
             contenido_html = PlantillaWeb._vista_registrar(agenda, valores_formulario)
+        elif vista_activa == "editar":
+            contenido_html = PlantillaWeb._vista_editar(
+                agenda, indice_edicion, valores_formulario
+            )
+        elif vista_activa == "confirmar_eliminar":
+            contenido_html = PlantillaWeb._vista_confirmar_eliminar(agenda, indice_eliminar)
         elif vista_activa == "visualizar":
             contenido_html = PlantillaWeb._vista_visualizar(agenda)
         elif vista_activa == "consultar":
             contenido_html = PlantillaWeb._vista_consultar(
-                resultados_consulta, criterio_actual, valor_actual, hubo_consulta
+                resultados_consulta,
+                criterio_actual,
+                valor_actual,
+                hubo_consulta,
+                filtros_avanzados,
+                modo_consulta,
             )
         elif vista_activa == "reporte":
             reporte = agenda.generar_reporte_resumen()
@@ -58,19 +152,24 @@ class PlantillaWeb:
             contenido_html = PlantillaWeb._vista_registrar(agenda, valores_formulario)
 
         nav_items = [
-            ("registrar", "1. Registrar"),
-            ("visualizar", "2. Visualizar"),
-            ("consultar", "3. Consultar"),
-            ("reporte", "4. Reporte de Resumen"),
-            ("salir", "5. Salir"),
+            ("registrar", "1. Registrar", IconosSVG.USER_PLUS),
+            ("visualizar", "2. Visualizar", IconosSVG.USERS),
+            ("consultar", "3. Consultar", IconosSVG.SEARCH),
+            ("reporte", "4. Reporte de Resumen", IconosSVG.CHART),
+            ("salir", "5. Salir", IconosSVG.POWER),
         ]
+        nav_clave_resaltada = (
+            "visualizar"
+            if vista_activa in ("editar", "confirmar_eliminar")
+            else vista_activa
+        )
         nav_html = ""
-        for clave, etiqueta in nav_items:
-            clase_activa = "activo" if vista_activa == clave else ""
+        for clave, etiqueta, icono in nav_items:
+            clase_activa = "activo" if nav_clave_resaltada == clave else ""
             clase_salir = " btn-salir-nav" if clave == "salir" else ""
             nav_html += (
                 f'<a class="nav-btn {clase_activa}{clase_salir}" '
-                f'href="/?vista={escape(clave)}">{escape(etiqueta)}</a>'
+                f'href="/?vista={escape(clave)}">{icono}<span>{escape(etiqueta)}</span></a>'
             )
 
         return f"""<!DOCTYPE html>
@@ -101,8 +200,14 @@ class PlantillaWeb:
       min-height: 100vh;
       padding: 24px 16px;
     }}
+    .ico {{
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }}
     .contenedor {{
-      max-width: 1040px;
+      max-width: 1100px;
       margin: 0 auto;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -111,8 +216,8 @@ class PlantillaWeb:
       overflow: hidden;
     }}
     header {{
-      padding: 24px 28px;
-      background: rgba(15, 23, 42, 0.7);
+      padding: 22px 28px;
+      background: rgba(15, 23, 42, 0.72);
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
@@ -120,15 +225,32 @@ class PlantillaWeb:
       flex-wrap: wrap;
       gap: 12px;
     }}
+    .marca {{
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }}
+    .marca-icono {{
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }}
+    .marca-icono .ico {{ width: 22px; height: 22px; }}
     header h1 {{
-      font-size: 1.5rem;
+      font-size: 1.45rem;
       font-weight: 700;
       letter-spacing: -0.02em;
     }}
     header p {{
       color: var(--muted);
-      font-size: 0.9rem;
-      margin-top: 4px;
+      font-size: 0.88rem;
+      margin-top: 3px;
     }}
     .badge-capacidad {{
       background: var(--surface-alt);
@@ -138,6 +260,9 @@ class PlantillaWeb:
       font-size: 0.85rem;
       color: var(--primary);
       font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }}
     nav {{
       display: flex;
@@ -150,12 +275,15 @@ class PlantillaWeb:
     .nav-btn {{
       text-decoration: none;
       color: var(--muted);
-      padding: 9px 16px;
+      padding: 9px 14px;
       border-radius: 8px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 600;
       transition: all 0.15s ease;
       border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
     }}
     .nav-btn:hover {{
       color: var(--text);
@@ -181,6 +309,9 @@ class PlantillaWeb:
     h2 {{
       font-size: 1.25rem;
       margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }}
     .subtitulo {{
       color: var(--muted);
@@ -191,7 +322,7 @@ class PlantillaWeb:
       padding: 12px 16px;
       border-radius: 10px;
       margin-bottom: 20px;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       font-weight: 500;
     }}
     .alerta-exito {{
@@ -206,12 +337,12 @@ class PlantillaWeb:
     }}
     .grid-form {{
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 16px;
     }}
     .campo label {{
       display: block;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       color: var(--muted);
       margin-bottom: 6px;
       font-weight: 600;
@@ -237,64 +368,92 @@ class PlantillaWeb:
     }}
     .btn {{
       border: none;
-      padding: 11px 20px;
+      padding: 10px 18px;
       border-radius: 8px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background 0.15s ease, transform 0.1s ease;
     }}
+    .btn:active {{ transform: scale(0.98); }}
     .btn-primario {{
       background: var(--primary-dark);
       color: #ffffff;
     }}
-    .btn-primario:hover {{
-      background: #0369a1;
-    }}
+    .btn-primario:hover {{ background: #0369a1; }}
     .btn-secundario {{
       background: var(--surface-alt);
       color: var(--text);
       border: 1px solid var(--border);
     }}
+    .btn-secundario:hover {{ background: #314159; }}
     .btn-peligro {{
       background: #dc2626;
       color: #ffffff;
     }}
-    .btn-peligro:hover {{
-      background: #b91c1c;
+    .btn-peligro:hover {{ background: #b91c1c; }}
+    .btn-mini {{
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      border-radius: 6px;
+    }}
+    .btn-fav-activo {{
+      background: rgba(245, 158, 11, 0.2);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.5);
+    }}
+    .btn-fav-inactivo {{
+      background: rgba(148, 163, 184, 0.12);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+    }}
+    .grupo-acciones {{
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: nowrap;
     }}
     .tabla-wrap {{
       overflow-x: auto;
       border: 1px solid var(--border);
       border-radius: 10px;
       background: var(--bg);
+      -webkit-overflow-scrolling: touch;
     }}
     table {{
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }}
     th, td {{
-      padding: 12px 14px;
+      padding: 11px 12px;
       text-align: left;
       border-bottom: 1px solid var(--border);
+      vertical-align: middle;
     }}
     th {{
       background: #162033;
       color: var(--muted);
       font-weight: 600;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
+      white-space: nowrap;
     }}
     tr:last-child td {{ border-bottom: none; }}
+    tbody tr:hover {{ background: rgba(39, 52, 73, 0.35); }}
     .tag {{
       display: inline-block;
-      padding: 3px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
+      white-space: nowrap;
     }}
     .tag-fav {{
       background: rgba(245, 158, 11, 0.18);
@@ -315,8 +474,8 @@ class PlantillaWeb:
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       background: var(--primary-dark);
       color: #fff;
@@ -325,33 +484,130 @@ class PlantillaWeb:
     }}
     .tarjetas-kpi {{
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       gap: 14px;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }}
     .kpi {{
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px;
+      padding: 15px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
     }}
     .kpi .etiqueta {{
       color: var(--muted);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       margin-bottom: 6px;
     }}
     .kpi .valor {{
-      font-size: 1.5rem;
+      font-size: 1.45rem;
       font-weight: 700;
       color: var(--primary);
     }}
+    .kpi .kpi-ico {{
+      padding: 8px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--primary);
+    }}
+    .kpi-warn .valor {{ color: var(--warn); }}
+    .kpi-warn .kpi-ico {{ background: rgba(245, 158, 11, 0.14); color: var(--warn); }}
+    .kpi-ok .valor {{ color: var(--success); }}
+    .kpi-ok .kpi-ico {{ background: rgba(34, 197, 94, 0.14); color: var(--success); }}
+    .panel-graficos {{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }}
+    .tarjeta-panel {{
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }}
+    .tarjeta-panel h3 {{
+      font-size: 1rem;
+      margin-bottom: 14px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }}
+    .barra-item {{
+      margin-bottom: 14px;
+    }}
+    .barra-item:last-child {{ margin-bottom: 0; }}
+    .barra-cab {{
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      margin-bottom: 6px;
+      color: var(--text);
+    }}
+    .barra-pista {{
+      height: 12px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      overflow: hidden;
+      display: flex;
+    }}
+    .barra-seg-fav {{ background: var(--warn); height: 100%; }}
+    .barra-seg-norm {{ background: var(--primary); height: 100%; }}
+    .leyenda {{
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }}
+    .leyenda span {{
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }}
+    .punto {{
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }}
+    .bloque-consulta {{
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }}
+    .bloque-consulta h3 {{
+      font-size: 1rem;
+      margin-bottom: 12px;
+      color: var(--primary);
+    }}
     .vacio {{
-      padding: 32px;
+      padding: 28px 20px;
       text-align: center;
       color: var(--muted);
       border: 1px dashed var(--border);
       border-radius: 10px;
       background: rgba(15, 23, 42, 0.45);
+    }}
+    .ficha-confirmar {{
+      background: var(--bg);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 12px;
+      padding: 22px;
+      max-width: 560px;
+    }}
+    .ficha-confirmar p {{
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.5;
     }}
     footer {{
       padding: 14px 28px;
@@ -363,17 +619,47 @@ class PlantillaWeb:
       flex-wrap: wrap;
       gap: 8px;
     }}
+    @media (max-width: 768px) {{
+      body {{ padding: 10px 8px; }}
+      header {{ padding: 16px; }}
+      header h1 {{ font-size: 1.2rem; }}
+      nav {{
+        padding: 10px 12px;
+        gap: 6px;
+      }}
+      .nav-btn {{
+        flex: 1 1 calc(50% - 6px);
+        justify-content: center;
+        font-size: 0.83rem;
+        padding: 9px 8px;
+      }}
+      .nav-btn.btn-salir-nav {{
+        margin-left: 0;
+        flex: 1 1 100%;
+      }}
+      main {{ padding: 16px; }}
+      .grid-form {{ grid-template-columns: 1fr; }}
+      .tarjetas-kpi {{ grid-template-columns: repeat(2, 1fr); gap: 10px; }}
+      .kpi {{ padding: 12px; }}
+      .kpi .valor {{ font-size: 1.2rem; }}
+      .acciones .btn {{ width: 100%; }}
+      footer {{ padding: 12px 16px; }}
+    }}
   </style>
 </head>
 <body>
   <div class="contenedor">
     <header>
-      <div>
-        <h1>Agenda Telefónica POO</h1>
-        <p>Estructuras de datos en Python: Vectores, Matrices 3×2 y Registros Encapsulados</p>
+      <div class="marca">
+        <div class="marca-icono">{IconosSVG.PHONE}</div>
+        <div>
+          <h1>Agenda Telefónica POO</h1>
+          <p>Vector fijo (100), Matriz 3×2 y Registros Encapsulados</p>
+        </div>
       </div>
       <div class="badge-capacidad">
-        Vector: {agenda.cantidad} / {agenda.capacidad} contactos
+        {IconosSVG.USERS}
+        <span>Vector: {agenda.cantidad} / {agenda.capacidad}</span>
       </div>
     </header>
     <nav>
@@ -385,7 +671,7 @@ class PlantillaWeb:
     </main>
     <footer>
       <span>CPE01 · Programación Orientada a Objetos en Python</span>
-      <span>Tipos activos: entero (int), real (float), carácter (char), texto (str), lógico (bool)</span>
+      <span>Tipos: int · float · char · str · bool</span>
     </footer>
   </div>
 </body>
@@ -402,81 +688,126 @@ class PlantillaWeb:
         v_edad = escape(valores[4]) if valores else ""
         v_fav = valores[5] if valores else "N"
 
-        opciones_cat = ""
-        for i in range(len(CODIGOS_CATEGORIA)):
-            cod = CODIGOS_CATEGORIA[i]
-            nom = NOMBRES_CATEGORIA[i]
-            sel = "selected" if v_cat == cod else ""
-            opciones_cat += f'<option value="{cod}" {sel}>{cod} - {escape(nom)}</option>'
-
-        sel_fav_n = "selected" if v_fav == "N" else ""
-        sel_fav_s = "selected" if v_fav == "S" else ""
-
+        campos_html = PlantillaWeb._campos_contacto_html(
+            v_nombres, v_telefono, v_correo, v_cat, v_edad, v_fav
+        )
         deshabilitado = "disabled" if agenda.esta_llena() else ""
 
         return f"""
-        <h2>Registrar Nuevo Contacto</h2>
-        <p class="subtitulo">Ingresa los datos del registro. Todos los campos son validados en el servidor Python.</p>
+        <h2>{IconosSVG.USER_PLUS} Registrar Nuevo Contacto</h2>
+        <p class="subtitulo">Todos los datos se validan en el servidor (incluyendo teléfonos duplicados).</p>
         <form method="POST" action="/registrar">
-          <div class="grid-form">
-            <div class="campo">
-              <label for="nombres">Nombres completos (texto)</label>
-              <input id="nombres" name="nombres" type="text" required minlength="2"
-                     placeholder="Ej. Adriana Arias" value="{v_nombres}">
-            </div>
-            <div class="campo">
-              <label for="telefono">Número telefónico (7 a 10 dígitos)</label>
-              <input id="telefono" name="telefono" type="text" required
-                     placeholder="Ej. 0991234567" value="{v_telefono}">
-            </div>
-            <div class="campo">
-              <label for="correo">Correo electrónico</label>
-              <input id="correo" name="correo" type="email" required
-                     placeholder="Ej. adriana@correo.com" value="{v_correo}">
-            </div>
-            <div class="campo">
-              <label for="categoria">Categoría (código carácter: F / T / O)</label>
-              <select id="categoria" name="categoria">
-                {opciones_cat}
-              </select>
-            </div>
-            <div class="campo">
-              <label for="edad">Edad (entero entre 1 y 120)</label>
-              <input id="edad" name="edad" type="number" min="1" max="120" required
-                     placeholder="Ej. 22" value="{v_edad}">
-            </div>
-            <div class="campo">
-              <label for="favorito">Contacto favorito (lógico: S / N)</label>
-              <select id="favorito" name="favorito">
-                <option value="N" {sel_fav_n}>N - No</option>
-                <option value="S" {sel_fav_s}>S - Sí (Favorito)</option>
-              </select>
-            </div>
-          </div>
+          {campos_html}
           <div class="acciones">
-            <button class="btn btn-primario" type="submit" {deshabilitado}>Guardar en Vector</button>
-            <a class="btn btn-secundario" href="/?vista=visualizar">Ir a Visualizar</a>
+            <button class="btn btn-primario" type="submit" {deshabilitado}>
+              {IconosSVG.USER_PLUS} Guardar en Vector
+            </button>
+            <a class="btn btn-secundario" href="/?vista=visualizar">
+              {IconosSVG.USERS} Ver Contactos
+            </a>
           </div>
         </form>"""
 
     @staticmethod
+    def _vista_editar(
+        agenda: AgendaTelefonica,
+        indice: int,
+        valores: list[str] | None,
+    ) -> str:
+        try:
+            contacto = agenda.obtener_contacto_por_indice(indice)
+        except ErrorAgenda as exc:
+            return f"""
+            <h2>{IconosSVG.EDIT} Editar Contacto</h2>
+            <div class="alerta alerta-error">{escape(str(exc))}</div>
+            <a class="btn btn-secundario" href="/?vista=visualizar">Volver a Visualizar</a>"""
+
+        if valores:
+            v_nombres, v_telefono, v_correo, v_cat, v_edad, v_fav = valores
+        else:
+            v_nombres = contacto.nombres
+            v_telefono = contacto.telefono
+            v_correo = contacto.correo
+            v_cat = contacto.codigo_categoria
+            v_edad = str(contacto.edad)
+            v_fav = contacto.codigo_favorito
+
+        campos_html = PlantillaWeb._campos_contacto_html(
+            escape(v_nombres),
+            escape(v_telefono),
+            escape(v_correo),
+            v_cat,
+            escape(v_edad),
+            v_fav,
+        )
+
+        return f"""
+        <h2>{IconosSVG.EDIT} Editar Contacto #{indice + 1}</h2>
+        <p class="subtitulo">Modifica los campos del registro. Se valida que el teléfono no pertenezca a otro contacto.</p>
+        <form method="POST" action="/editar">
+          <input type="hidden" name="indice" value="{indice}">
+          {campos_html}
+          <div class="acciones">
+            <button class="btn btn-primario" type="submit">
+              {IconosSVG.EDIT} Guardar Cambios
+            </button>
+            <a class="btn btn-secundario" href="/?vista=visualizar">Cancelar</a>
+          </div>
+        </form>"""
+
+    @staticmethod
+    def _vista_confirmar_eliminar(agenda: AgendaTelefonica, indice: int) -> str:
+        try:
+            contacto = agenda.obtener_contacto_por_indice(indice)
+        except ErrorAgenda as exc:
+            return f"""
+            <h2>{IconosSVG.TRASH} Eliminar Contacto</h2>
+            <div class="alerta alerta-error">{escape(str(exc))}</div>
+            <a class="btn btn-secundario" href="/?vista=visualizar">Volver a Visualizar</a>"""
+
+        return f"""
+        <h2>{IconosSVG.TRASH} Confirmar Eliminación</h2>
+        <p class="subtitulo">Esta acción eliminará el registro del vector fijo y actualizará la matriz 3×2.</p>
+        <div class="ficha-confirmar">
+          <strong>{escape(contacto.nombres)}</strong>
+          <p>Teléfono: {escape(contacto.telefono)} · Correo: {escape(contacto.correo)}</p>
+          <p>Categoría: {escape(contacto.categoria)} ({escape(contacto.codigo_categoria)}) · Edad: {contacto.edad} años</p>
+          <form method="POST" action="/eliminar">
+            <input type="hidden" name="indice" value="{indice}">
+            <div class="acciones">
+              <button class="btn btn-peligro" type="submit">
+                {IconosSVG.TRASH} Confirmar Eliminación
+              </button>
+              <a class="btn btn-secundario" href="/?vista=visualizar">Cancelar</a>
+            </div>
+          </form>
+        </div>"""
+
+    @staticmethod
     def _vista_visualizar(agenda: AgendaTelefonica) -> str:
-        matriz_filas = agenda.obtener_matriz_contactos()
-        if len(matriz_filas) == 0:
-            return """
-            <h2>Visualizar Contactos</h2>
-            <p class="subtitulo">Listado tabular generado desde la matriz de registros.</p>
+        pares = agenda.obtener_contactos_con_indice()
+        reporte = agenda.generar_reporte_resumen()
+        tarjetas_html = PlantillaWeb._renderizar_tarjetas_kpi(reporte)
+
+        if len(pares) == 0:
+            return f"""
+            <h2>{IconosSVG.USERS} Visualizar Contactos</h2>
+            <p class="subtitulo">Listado tabular desde el vector fijo con edición, favoritos y eliminación.</p>
+            {tarjetas_html}
             <div class="vacio">
               No hay contactos registrados en el vector todavía.
               <div class="acciones" style="justify-content:center;">
-                <a class="btn btn-primario" href="/?vista=registrar">Registrar primer contacto</a>
+                <a class="btn btn-primario" href="/?vista=registrar">
+                  {IconosSVG.USER_PLUS} Registrar primer contacto
+                </a>
               </div>
             </div>"""
 
-        filas_html = PlantillaWeb._construir_filas_tabla_desde_matriz(matriz_filas)
+        filas_html = PlantillaWeb._construir_filas_tabla(pares, origen="visualizar")
         return f"""
-        <h2>Visualizar Contactos ({len(matriz_filas)})</h2>
-        <p class="subtitulo">Registros almacenados en el vector fijo y proyectados en tabla.</p>
+        <h2>{IconosSVG.USERS} Visualizar Contactos ({len(pares)})</h2>
+        <p class="subtitulo">Gestiona favoritos, edita registros o elimina contactos con confirmación.</p>
+        {tarjetas_html}
         <div class="tabla-wrap">
           <table>
             <thead>
@@ -486,9 +817,10 @@ class PlantillaWeb:
                 <th>Nombres</th>
                 <th>Teléfono</th>
                 <th>Correo</th>
-                <th>Categoría (Cód.)</th>
+                <th>Categoría</th>
                 <th>Edad</th>
                 <th>Favorito</th>
+                <th>Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -499,10 +831,12 @@ class PlantillaWeb:
 
     @staticmethod
     def _vista_consultar(
-        resultados: list[Contacto] | None,
+        resultados: list[tuple[int, Contacto]] | None,
         criterio: str,
         valor: str,
         hubo_consulta: bool,
+        filtros_avanzados: list[str] | None,
+        modo_consulta: str,
     ) -> str:
         criterios = [
             ("nombre", "Nombre (subcadena)"),
@@ -515,17 +849,34 @@ class PlantillaWeb:
             sel = "selected" if criterio == clv else ""
             opciones_crit += f'<option value="{clv}" {sel}>{escape(desc)}</option>'
 
+        f_texto = escape(filtros_avanzados[0]) if filtros_avanzados else ""
+        f_tel = escape(filtros_avanzados[1]) if filtros_avanzados else ""
+        f_cat = filtros_avanzados[2] if filtros_avanzados else ""
+        f_fav = filtros_avanzados[3] if filtros_avanzados else ""
+        f_emin = escape(filtros_avanzados[4]) if filtros_avanzados else ""
+        f_emax = escape(filtros_avanzados[5]) if filtros_avanzados else ""
+
+        opciones_cat_av = '<option value="">Todas</option>'
+        for i in range(len(CODIGOS_CATEGORIA)):
+            cod = CODIGOS_CATEGORIA[i]
+            nom = NOMBRES_CATEGORIA[i]
+            sel = "selected" if f_cat == cod else ""
+            opciones_cat_av += f'<option value="{cod}" {sel}>{cod} - {escape(nom)}</option>'
+
+        sel_fav_all = "selected" if f_fav == "" else ""
+        sel_fav_s = "selected" if f_fav == "S" else ""
+        sel_fav_n = "selected" if f_fav == "N" else ""
+
         bloque_resultados = ""
         if hubo_consulta and resultados is not None:
             if len(resultados) == 0:
                 bloque_resultados = (
                     '<div class="vacio" style="margin-top:20px;">'
-                    "No se encontraron contactos que coincidan con el criterio ingresado."
+                    "No se encontraron contactos que coincidan con la búsqueda."
                     "</div>"
                 )
             else:
-                matriz_res = [c.a_vector_fila() for c in resultados]
-                filas_html = PlantillaWeb._construir_filas_tabla_desde_matriz(matriz_res)
+                filas_html = PlantillaWeb._construir_filas_tabla(resultados, origen="consultar")
                 bloque_resultados = f"""
                 <h3 style="margin:22px 0 10px;">Coincidencias encontradas: {len(resultados)}</h3>
                 <div class="tabla-wrap">
@@ -537,9 +888,10 @@ class PlantillaWeb:
                         <th>Nombres</th>
                         <th>Teléfono</th>
                         <th>Correo</th>
-                        <th>Categoría (Cód.)</th>
+                        <th>Categoría</th>
                         <th>Edad</th>
                         <th>Favorito</th>
+                        <th>Acciones</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -548,28 +900,86 @@ class PlantillaWeb:
                   </table>
                 </div>"""
 
+        etiqueta_modo = (
+            "Resultado de búsqueda avanzada" if modo_consulta == "avanzado" else "Búsqueda simple"
+        )
+
         return f"""
-        <h2>Consultar por Criterio</h2>
-        <p class="subtitulo">Búsqueda secuencial sobre el vector de contactos.</p>
-        <form method="POST" action="/consultar">
-          <div class="grid-form">
-            <div class="campo">
-              <label for="criterio">Criterio de búsqueda</label>
-              <select id="criterio" name="criterio">
-                {opciones_crit}
-              </select>
+        <h2>{IconosSVG.SEARCH} Consultar Contactos</h2>
+        <p class="subtitulo">Consulta por un criterio específico o combina múltiples filtros en la búsqueda avanzada ({escape(etiqueta_modo)}).</p>
+
+        <div class="bloque-consulta">
+          <h3>Búsqueda Rápida por Criterio</h3>
+          <form method="POST" action="/consultar">
+            <div class="grid-form">
+              <div class="campo">
+                <label for="criterio">Criterio de búsqueda</label>
+                <select id="criterio" name="criterio">
+                  {opciones_crit}
+                </select>
+              </div>
+              <div class="campo">
+                <label for="valor">Valor a buscar</label>
+                <input id="valor" name="valor" type="text" required
+                       placeholder="Ej. Adriana, 099, F, Trabajo, S o N"
+                       value="{escape(valor)}">
+              </div>
             </div>
-            <div class="campo">
-              <label for="valor">Valor a buscar</label>
-              <input id="valor" name="valor" type="text" required
-                     placeholder="Ej. Adriana, 099, F, Trabajo, S o N"
-                     value="{escape(valor)}">
+            <div class="acciones">
+              <button class="btn btn-primario" type="submit">
+                {IconosSVG.SEARCH} Buscar por Criterio
+              </button>
             </div>
-          </div>
-          <div class="acciones">
-            <button class="btn btn-primario" type="submit">Buscar Contactos</button>
-          </div>
-        </form>
+          </form>
+        </div>
+
+        <div class="bloque-consulta">
+          <h3>Búsqueda Avanzada (Filtros Combinables)</h3>
+          <form method="POST" action="/consultar_avanzado">
+            <div class="grid-form">
+              <div class="campo">
+                <label for="texto">Nombre o correo contiene</label>
+                <input id="texto" name="texto" type="text"
+                       placeholder="Ej. arias o @uea.edu.ec" value="{f_texto}">
+              </div>
+              <div class="campo">
+                <label for="av_telefono">Teléfono contiene (dígitos)</label>
+                <input id="av_telefono" name="telefono" type="text"
+                       placeholder="Ej. 099" value="{f_tel}">
+              </div>
+              <div class="campo">
+                <label for="av_categoria">Categoría</label>
+                <select id="av_categoria" name="categoria">
+                  {opciones_cat_av}
+                </select>
+              </div>
+              <div class="campo">
+                <label for="av_favorito">Favorito</label>
+                <select id="av_favorito" name="favorito">
+                  <option value="" {sel_fav_all}>Todos</option>
+                  <option value="S" {sel_fav_s}>S - Solo favoritos</option>
+                  <option value="N" {sel_fav_n}>N - No favoritos</option>
+                </select>
+              </div>
+              <div class="campo">
+                <label for="edad_min">Edad mínima (1-120)</label>
+                <input id="edad_min" name="edad_min" type="number" min="1" max="120"
+                       placeholder="Ej. 18" value="{f_emin}">
+              </div>
+              <div class="campo">
+                <label for="edad_max">Edad máxima (1-120)</label>
+                <input id="edad_max" name="edad_max" type="number" min="1" max="120"
+                       placeholder="Ej. 60" value="{f_emax}">
+              </div>
+            </div>
+            <div class="acciones">
+              <button class="btn btn-primario" type="submit">
+                {IconosSVG.SEARCH} Aplicar Búsqueda Avanzada
+              </button>
+              <a class="btn btn-secundario" href="/?vista=consultar">Limpiar Filtros</a>
+            </div>
+          </form>
+        </div>
         {bloque_resultados}"""
 
     @staticmethod
@@ -578,6 +988,35 @@ class PlantillaWeb:
         totales_cat = reporte.totales_categoria
         totales_fav = reporte.totales_favorito
         porc_cat = reporte.porcentajes_categoria
+        total = reporte.total_contactos
+
+        tarjetas_html = PlantillaWeb._renderizar_tarjetas_kpi(reporte)
+
+        barras_html = ""
+        for i in range(len(NOMBRES_CATEGORIA)):
+            no_fav = matriz[i][0]
+            fav = matriz[i][1]
+            tot_i = totales_cat[i]
+            pct_total = porc_cat[i]
+            pct_fav_cat = (float(fav) * 100.0 / float(total)) if total > 0 else 0.0
+            pct_norm_cat = (float(no_fav) * 100.0 / float(total)) if total > 0 else 0.0
+            barras_html += f"""
+            <div class="barra-item">
+              <div class="barra-cab">
+                <span><strong>{escape(NOMBRES_CATEGORIA[i])}</strong> ({escape(CODIGOS_CATEGORIA[i])})</span>
+                <span>{tot_i} contactos · {pct_total:.2f}%</span>
+              </div>
+              <div class="barra-pista" title="Favoritos: {fav} | No favoritos: {no_fav}">
+                <div class="barra-seg-fav" style="width:{pct_fav_cat:.2f}%"></div>
+                <div class="barra-seg-norm" style="width:{pct_norm_cat:.2f}%"></div>
+              </div>
+            </div>"""
+
+        porc_fav = reporte.porcentaje_favoritos
+        porc_no_fav = (100.0 - porc_fav) if total > 0 else 0.0
+        radio = 42.0
+        circunferencia = 2.0 * 3.14159265 * radio
+        trazo_fav = (porc_fav / 100.0) * circunferencia
 
         filas_matriz = ""
         for i in range(len(NOMBRES_CATEGORIA)):
@@ -591,24 +1030,37 @@ class PlantillaWeb:
             </tr>"""
 
         return f"""
-        <h2>Reporte de Resumen</h2>
-        <p class="subtitulo">Matriz 3×2 (Categoría × Condición de Favorito) e indicadores reales (float).</p>
-        <div class="tarjetas-kpi">
-          <div class="kpi">
-            <div class="etiqueta">Total de contactos (int)</div>
-            <div class="valor">{reporte.total_contactos}</div>
+        <h2>{IconosSVG.CHART} Reporte de Resumen</h2>
+        <p class="subtitulo">Matriz 3×2 (Categoría × Condición de Favorito), gráficos por categoría e indicadores reales (float).</p>
+        {tarjetas_html}
+
+        <div class="panel-graficos">
+          <div class="tarjeta-panel">
+            <h3>{IconosSVG.CHART} Distribución por Categoría</h3>
+            {barras_html}
+            <div class="leyenda">
+              <span><i class="punto" style="background:var(--warn);"></i> Favoritos</span>
+              <span><i class="punto" style="background:var(--primary);"></i> No favoritos</span>
+            </div>
           </div>
-          <div class="kpi">
-            <div class="etiqueta">Favoritos / No favoritos</div>
-            <div class="valor">{totales_fav[1]} / {totales_fav[0]}</div>
-          </div>
-          <div class="kpi">
-            <div class="etiqueta">Promedio de edad (float)</div>
-            <div class="valor">{reporte.promedio_edad:.2f} años</div>
-          </div>
-          <div class="kpi">
-            <div class="etiqueta">% Contactos favoritos (float)</div>
-            <div class="valor">{reporte.porcentaje_favoritos:.2f}%</div>
+
+          <div class="tarjeta-panel">
+            <h3>{IconosSVG.STAR_SOLID} Proporción de Favoritos</h3>
+            <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+              <svg width="112" height="112" viewBox="0 0 112 112" aria-label="Gráfico de favoritos">
+                <circle cx="56" cy="56" r="{radio}" fill="none" stroke="#273449" stroke-width="14"/>
+                <circle cx="56" cy="56" r="{radio}" fill="none" stroke="#f59e0b" stroke-width="14"
+                        stroke-dasharray="{trazo_fav:.2f} {circunferencia:.2f}"
+                        transform="rotate(-90 56 56)" stroke-linecap="round"/>
+                <text x="56" y="60" text-anchor="middle" fill="#f1f5f9"
+                      font-size="16" font-weight="700">{porc_fav:.1f}%</text>
+              </svg>
+              <div style="font-size:0.9rem;line-height:1.8;">
+                <div><span class="tag tag-fav">★ Favoritos: {totales_fav[1]}</span> ({porc_fav:.2f}%)</div>
+                <div><span class="tag tag-normal">No favoritos: {totales_fav[0]}</span> ({porc_no_fav:.2f}%)</div>
+                <div style="color:var(--muted);margin-top:4px;">Promedio de edad: <strong style="color:var(--text);">{reporte.promedio_edad:.2f} años</strong></div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -629,8 +1081,8 @@ class PlantillaWeb:
                 <td>Total General</td>
                 <td>{totales_fav[0]}</td>
                 <td>{totales_fav[1]}</td>
-                <td>{reporte.total_contactos}</td>
-                <td>{"100.00%" if reporte.total_contactos > 0 else "0.00%"}</td>
+                <td>{total}</td>
+                <td>{"100.00%" if total > 0 else "0.00%"}</td>
               </tr>
             </tbody>
           </table>
@@ -638,16 +1090,20 @@ class PlantillaWeb:
 
     @staticmethod
     def _vista_salir() -> str:
-        return """
-        <h2>Salir de la Aplicación</h2>
+        return f"""
+        <h2>{IconosSVG.POWER} Salir de la Aplicación</h2>
         <p class="subtitulo">Los contactos registrados permanecen guardados en contactos.csv.</p>
         <div class="vacio">
           <p style="margin-bottom:16px;color:#e2e8f0;">
             ¿Deseas finalizar la ejecución del servidor web de la Agenda Telefónica?
           </p>
           <form method="POST" action="/salir">
-            <button class="btn btn-peligro" type="submit">Confirmar y Salir</button>
-            <a class="btn btn-secundario" href="/?vista=registrar" style="margin-left:8px;">Volver al Menú</a>
+            <div class="acciones" style="justify-content:center;">
+              <button class="btn btn-peligro" type="submit">
+                {IconosSVG.POWER} Confirmar y Salir
+              </button>
+              <a class="btn btn-secundario" href="/?vista=registrar">Volver al Menú</a>
+            </div>
           </form>
         </div>"""
 
@@ -657,6 +1113,7 @@ class PlantillaWeb:
 <html lang="es">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sesión Finalizada | Agenda Telefónica</title>
   <style>
     body {
@@ -668,6 +1125,7 @@ class PlantillaWeb:
       justify-content: center;
       min-height: 100vh;
       margin: 0;
+      padding: 16px;
     }
     .caja {
       background: #1e293b;
@@ -690,27 +1148,141 @@ class PlantillaWeb:
 </html>"""
 
     @staticmethod
-    def _construir_filas_tabla_desde_matriz(matriz: list[list[str]]) -> str:
+    def _campos_contacto_html(
+        nombres: str,
+        telefono: str,
+        correo: str,
+        categoria: str,
+        edad: str,
+        favorito: str,
+    ) -> str:
+        opciones_cat = ""
+        for i in range(len(CODIGOS_CATEGORIA)):
+            cod = CODIGOS_CATEGORIA[i]
+            nom = NOMBRES_CATEGORIA[i]
+            sel = "selected" if categoria == cod else ""
+            opciones_cat += f'<option value="{cod}" {sel}>{cod} - {escape(nom)}</option>'
+
+        sel_fav_n = "selected" if favorito == "N" else ""
+        sel_fav_s = "selected" if favorito == "S" else ""
+
+        return f"""
+          <div class="grid-form">
+            <div class="campo">
+              <label for="nombres">Nombres completos (texto)</label>
+              <input id="nombres" name="nombres" type="text" required minlength="2"
+                     placeholder="Ej. Adriana Arias" value="{nombres}">
+            </div>
+            <div class="campo">
+              <label for="telefono">Número telefónico (7 a 10 dígitos, único)</label>
+              <input id="telefono" name="telefono" type="text" required pattern="[0-9]{{7,10}}"
+                     title="Ingresa entre 7 y 10 dígitos numéricos"
+                     placeholder="Ej. 0991234567" value="{telefono}">
+            </div>
+            <div class="campo">
+              <label for="correo">Correo electrónico</label>
+              <input id="correo" name="correo" type="email" required
+                     placeholder="Ej. adriana@correo.com" value="{correo}">
+            </div>
+            <div class="campo">
+              <label for="categoria">Categoría (código carácter: F / T / O)</label>
+              <select id="categoria" name="categoria">
+                {opciones_cat}
+              </select>
+            </div>
+            <div class="campo">
+              <label for="edad">Edad (entero entre 1 y 120)</label>
+              <input id="edad" name="edad" type="number" min="1" max="120" required
+                     placeholder="Ej. 22" value="{edad}">
+            </div>
+            <div class="campo">
+              <label for="favorito">Contacto favorito (lógico: S / N)</label>
+              <select id="favorito" name="favorito">
+                <option value="N" {sel_fav_n}>N - No</option>
+                <option value="S" {sel_fav_s}>S - Sí (Favorito)</option>
+              </select>
+            </div>
+          </div>"""
+
+    @staticmethod
+    def _renderizar_tarjetas_kpi(reporte: ReporteResumen) -> str:
+        tot_fav = reporte.totales_favorito[1]
+        tot_no_fav = reporte.totales_favorito[0]
+        return f"""
+        <div class="tarjetas-kpi">
+          <div class="kpi">
+            <div>
+              <div class="etiqueta">Total de contactos</div>
+              <div class="valor">{reporte.total_contactos}</div>
+            </div>
+            <div class="kpi-ico">{IconosSVG.USERS}</div>
+          </div>
+          <div class="kpi kpi-warn">
+            <div>
+              <div class="etiqueta">Favoritos / Normales</div>
+              <div class="valor">{tot_fav} / {tot_no_fav}</div>
+            </div>
+            <div class="kpi-ico">{IconosSVG.STAR_SOLID}</div>
+          </div>
+          <div class="kpi kpi-ok">
+            <div>
+              <div class="etiqueta">Promedio de edad</div>
+              <div class="valor">{reporte.promedio_edad:.2f} años</div>
+            </div>
+            <div class="kpi-ico">{IconosSVG.CLOCK}</div>
+          </div>
+          <div class="kpi kpi-warn">
+            <div>
+              <div class="etiqueta">% Favoritos</div>
+              <div class="valor">{reporte.porcentaje_favoritos:.2f}%</div>
+            </div>
+            <div class="kpi-ico">{IconosSVG.PERCENT}</div>
+          </div>
+        </div>"""
+
+    @staticmethod
+    def _construir_filas_tabla(
+        pares: list[tuple[int, Contacto]], origen: str
+    ) -> str:
         filas_html = ""
-        for idx in range(len(matriz)):
-            fila = matriz[idx]
-            # fila = [inicial, nombres, telefono, correo, cod_cat, categoria, edad, cod_fav]
-            es_fav = fila[7] == "S"
-            badge_fav = (
-                '<span class="tag tag-fav">★ Sí (S)</span>'
-                if es_fav
-                else '<span class="tag tag-normal">No (N)</span>'
-            )
+        for idx_vector, contacto in pares:
+            fila = contacto.a_vector_fila()
+            es_fav = contacto.favorito
+            clase_fav = "btn-fav-activo" if es_fav else "btn-fav-inactivo"
+            ico_fav = IconosSVG.STAR_SOLID if es_fav else IconosSVG.STAR_OUTLINE
+            texto_fav = "Sí (S)" if es_fav else "No (N)"
+            titulo_fav = "Quitar de favoritos" if es_fav else "Marcar como favorito"
+
             filas_html += f"""
             <tr>
-              <td>{idx + 1}</td>
+              <td>{idx_vector + 1}</td>
               <td><span class="inicial">{escape(fila[0])}</span></td>
               <td>{escape(fila[1])}</td>
               <td>{escape(fila[2])}</td>
               <td>{escape(fila[3])}</td>
               <td><span class="tag tag-cat">{escape(fila[4])}</span> {escape(fila[5])}</td>
               <td>{escape(fila[6])}</td>
-              <td>{badge_fav}</td>
+              <td>
+                <form method="POST" action="/favorito" style="display:inline;">
+                  <input type="hidden" name="indice" value="{idx_vector}">
+                  <input type="hidden" name="origen" value="{escape(origen)}">
+                  <button type="submit" class="btn btn-mini {clase_fav}" title="{titulo_fav}">
+                    {ico_fav} {texto_fav}
+                  </button>
+                </form>
+              </td>
+              <td>
+                <div class="grupo-acciones">
+                  <a class="btn btn-mini btn-secundario"
+                     href="/?vista=editar&idx={idx_vector}" title="Editar contacto">
+                    {IconosSVG.EDIT} Editar
+                  </a>
+                  <a class="btn btn-mini btn-peligro"
+                     href="/?vista=confirmar_eliminar&idx={idx_vector}" title="Eliminar contacto">
+                    {IconosSVG.TRASH} Eliminar
+                  </a>
+                </div>
+              </td>
             </tr>"""
         return filas_html
 
@@ -747,9 +1319,17 @@ class ServidorAgendaWeb:
 
                 params = parse_qsl(parsed.query, keep_blank_values=True)
                 vista = obtener_parametro(params, "vista", "registrar")
+                idx_str = obtener_parametro(params, "idx", "-1")
+                try:
+                    idx_num = int(idx_str)
+                except ValueError:
+                    idx_num = -1
+
                 html_doc = PlantillaWeb.renderizar_pagina(
                     vista_activa=vista,
                     agenda=agenda_ref,
+                    indice_edicion=idx_num if vista == "editar" else -1,
+                    indice_eliminar=idx_num if vista == "confirmar_eliminar" else -1,
                 )
                 self._enviar_html(html_doc, 200)
 
@@ -808,11 +1388,111 @@ class ServidorAgendaWeb:
                         )
                         self._enviar_html(html_doc, 500)
 
+                elif parsed.path == "/editar":
+                    indice_str = obtener_parametro(params, "indice", "-1")
+                    nombres = obtener_parametro(params, "nombres")
+                    telefono = obtener_parametro(params, "telefono")
+                    correo = obtener_parametro(params, "correo")
+                    categoria = obtener_parametro(params, "categoria")
+                    edad = obtener_parametro(params, "edad")
+                    favorito = obtener_parametro(params, "favorito")
+
+                    try:
+                        idx_num = int(indice_str)
+                    except ValueError:
+                        idx_num = -1
+
+                    try:
+                        actualizado = agenda_ref.editar_contacto(
+                            indice=indice_str,
+                            nombres=nombres,
+                            telefono=telefono,
+                            correo=correo,
+                            codigo_categoria=categoria,
+                            edad=edad,
+                            favorito=favorito,
+                        )
+                        html_doc = PlantillaWeb.renderizar_pagina(
+                            vista_activa="visualizar",
+                            agenda=agenda_ref,
+                            mensaje=f"Contacto '{actualizado.nombres}' actualizado correctamente.",
+                            tipo_mensaje="exito",
+                        )
+                        self._enviar_html(html_doc, 200)
+                    except ErrorAgenda as exc:
+                        html_doc = PlantillaWeb.renderizar_pagina(
+                            vista_activa="editar",
+                            agenda=agenda_ref,
+                            mensaje=str(exc),
+                            tipo_mensaje="error",
+                            indice_edicion=idx_num,
+                            valores_formulario=[
+                                nombres,
+                                telefono,
+                                correo,
+                                categoria,
+                                edad,
+                                favorito,
+                            ],
+                        )
+                        self._enviar_html(html_doc, 400)
+                    except Exception as exc:
+                        html_doc = PlantillaWeb.renderizar_pagina(
+                            vista_activa="visualizar",
+                            agenda=agenda_ref,
+                            mensaje=f"Error inesperado al editar: {exc}",
+                            tipo_mensaje="error",
+                        )
+                        self._enviar_html(html_doc, 500)
+
+                elif parsed.path == "/eliminar":
+                    indice_str = obtener_parametro(params, "indice", "-1")
+                    try:
+                        eliminado = agenda_ref.eliminar_contacto(indice_str)
+                        html_doc = PlantillaWeb.renderizar_pagina(
+                            vista_activa="visualizar",
+                            agenda=agenda_ref,
+                            mensaje=f"Contacto '{eliminado.nombres}' eliminado correctamente.",
+                            tipo_mensaje="exito",
+                        )
+                        self._enviar_html(html_doc, 200)
+                    except ErrorAgenda as exc:
+                        html_doc = PlantillaWeb.renderizar_pagina(
+                            vista_activa="visualizar",
+                            agenda=agenda_ref,
+                            mensaje=str(exc),
+                            tipo_mensaje="error",
+                        )
+                        self._enviar_html(html_doc, 400)
+
+                elif parsed.path == "/favorito":
+                    indice_str = obtener_parametro(params, "indice", "-1")
+                    try:
+                        contacto = agenda_ref.alternar_favorito(indice_str)
+                        estado_txt = "agregado a favoritos" if contacto.favorito else "quitado de favoritos"
+                        html_doc = PlantillaWeb.renderizar_pagina(
+                            vista_activa="visualizar",
+                            agenda=agenda_ref,
+                            mensaje=f"Contacto '{contacto.nombres}' {estado_txt}.",
+                            tipo_mensaje="exito",
+                        )
+                        self._enviar_html(html_doc, 200)
+                    except ErrorAgenda as exc:
+                        html_doc = PlantillaWeb.renderizar_pagina(
+                            vista_activa="visualizar",
+                            agenda=agenda_ref,
+                            mensaje=str(exc),
+                            tipo_mensaje="error",
+                        )
+                        self._enviar_html(html_doc, 400)
+
                 elif parsed.path == "/consultar":
                     criterio = obtener_parametro(params, "criterio", "nombre")
                     valor = obtener_parametro(params, "valor", "")
                     try:
-                        resultados = agenda_ref.consultar_por_criterio(criterio, valor)
+                        resultados = agenda_ref.consultar_por_criterio_con_indice(
+                            criterio, valor
+                        )
                         html_doc = PlantillaWeb.renderizar_pagina(
                             vista_activa="consultar",
                             agenda=agenda_ref,
@@ -820,6 +1500,7 @@ class ServidorAgendaWeb:
                             criterio_actual=criterio,
                             valor_actual=valor,
                             hubo_consulta=True,
+                            modo_consulta="simple",
                         )
                         self._enviar_html(html_doc, 200)
                     except ErrorAgenda as exc:
@@ -831,16 +1512,47 @@ class ServidorAgendaWeb:
                             criterio_actual=criterio,
                             valor_actual=valor,
                             hubo_consulta=False,
+                            modo_consulta="simple",
                         )
                         self._enviar_html(html_doc, 400)
-                    except Exception as exc:
+
+                elif parsed.path == "/consultar_avanzado":
+                    texto = obtener_parametro(params, "texto")
+                    telefono = obtener_parametro(params, "telefono")
+                    categoria = obtener_parametro(params, "categoria")
+                    favorito = obtener_parametro(params, "favorito")
+                    edad_min = obtener_parametro(params, "edad_min")
+                    edad_max = obtener_parametro(params, "edad_max")
+                    filtros = [texto, telefono, categoria, favorito, edad_min, edad_max]
+                    try:
+                        resultados = agenda_ref.consultar_avanzado(
+                            texto=texto,
+                            telefono=telefono,
+                            categoria=categoria,
+                            favorito=favorito,
+                            edad_min=edad_min,
+                            edad_max=edad_max,
+                        )
                         html_doc = PlantillaWeb.renderizar_pagina(
                             vista_activa="consultar",
                             agenda=agenda_ref,
-                            mensaje=f"Error inesperado al consultar: {exc}",
-                            tipo_mensaje="error",
+                            resultados_consulta=resultados,
+                            hubo_consulta=True,
+                            filtros_avanzados=filtros,
+                            modo_consulta="avanzado",
                         )
-                        self._enviar_html(html_doc, 500)
+                        self._enviar_html(html_doc, 200)
+                    except ErrorAgenda as exc:
+                        html_doc = PlantillaWeb.renderizar_pagina(
+                            vista_activa="consultar",
+                            agenda=agenda_ref,
+                            mensaje=str(exc),
+                            tipo_mensaje="error",
+                            hubo_consulta=False,
+                            filtros_avanzados=filtros,
+                            modo_consulta="avanzado",
+                        )
+                        self._enviar_html(html_doc, 400)
 
                 elif parsed.path == "/salir":
                     self._enviar_html(PlantillaWeb.renderizar_despedida(), 200)
@@ -859,7 +1571,6 @@ class ServidorAgendaWeb:
                 self.wfile.write(datos)
 
             def log_message(self, format: str, *args: object) -> None:
-                # Silencia logs ruidosos de consola HTTP; deja la salida limpia
                 return
 
         self.__httpd = HTTPServer((self.__host, self.__puerto), Manejador)

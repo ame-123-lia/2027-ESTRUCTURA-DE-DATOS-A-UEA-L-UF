@@ -37,9 +37,9 @@ http://127.0.0.1:8080/
 ## Opciones del menú web
 
 1. **Registrar:** Agrega un contacto validando nombres, teléfono (7 a 10 dígitos, sin duplicados), correo, categoría (`F` Familia, `T` Trabajo, `O` Otro), edad (`1` a `120`) y favorito (`S` / `N`).
-2. **Visualizar:** Muestra los registros almacenados en el vector en formato tabular.
-3. **Consultar:** Permite buscar contactos por nombre, teléfono, categoría o estado de favorito.
-4. **Reporte de Resumen:** Presenta la matriz `3×2` (*Categoría × Favorito*), totales, porcentaje de favoritos, porcentaje por categoría y promedio de edad.
+2. **Visualizar:** Muestra tarjetas estadísticas y la tabla de registros con acciones rápidas para alternar **favoritos**, **editar** contactos (validando teléfonos duplicados) y **eliminar** con pantalla de confirmación.
+3. **Consultar:** Incluye búsqueda rápida por criterio único y **búsqueda avanzada** combinando texto (nombre/correo), teléfono, categoría, favorito y rango de edad.
+4. **Reporte de Resumen:** Presenta tarjetas KPI, gráficos por categoría y proporción de favoritos, matriz `3×2` (*Categoría × Favorito*), porcentaje de favoritos y promedio de edad.
 5. **Salir:** Detiene el servidor web de forma ordenada.
 
 ## Ejecutar las pruebas

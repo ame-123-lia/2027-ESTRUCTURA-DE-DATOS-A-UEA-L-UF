@@ -1,5 +1,6 @@
 """Interfaz web moderna y servidor HTTP orientado a objetos para la Agenda Telefónica."""
 
+from datetime import datetime, timedelta, timezone
 from html import escape
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import threading
@@ -102,6 +103,13 @@ class PlantillaWeb:
     """Genera las vistas HTML5/CSS3 para el menú web de la Agenda Telefónica."""
 
     @staticmethod
+    def _obtener_fecha_hora_ecuador() -> str:
+        """Retorna la fecha y hora actual de Ecuador (UTC-5)."""
+        zona_ecuador = timezone(timedelta(hours=-5))
+        ahora = datetime.now(zona_ecuador)
+        return ahora.strftime("%d/%m/%Y · %H:%M:%S")
+
+    @staticmethod
     def renderizar_pagina(
         vista_activa: str,
         agenda: AgendaTelefonica,
@@ -180,14 +188,14 @@ class PlantillaWeb:
   <title>Agenda Telefónica | Estructura de Datos</title>
   <style>
     :root {{
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-alt: #273449;
-      --border: #334155;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --primary: #38bdf8;
-      --primary-dark: #0284c7;
+      --bg: #07110d;
+      --surface: #0d1d17;
+      --surface-alt: #132a21;
+      --border: #1f4435;
+      --text: #f0fdf4;
+      --muted: #9dc1b1;
+      --primary: #34d399;
+      --primary-dark: #059669;
       --success: #22c55e;
       --danger: #ef4444;
       --warn: #f59e0b;
@@ -195,7 +203,7 @@ class PlantillaWeb:
     * {{ box-sizing: border-box; margin: 0; padding: 0; }}
     body {{
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: linear-gradient(135deg, #0f172a 0%, #172554 100%);
+      background: radial-gradient(circle at top right, #063829 0%, #07110d 55%, #040a08 100%);
       color: var(--text);
       min-height: 100vh;
       padding: 24px 16px;
@@ -212,18 +220,18 @@ class PlantillaWeb:
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(52, 211, 153, 0.08);
       overflow: hidden;
     }}
     header {{
       padding: 22px 28px;
-      background: rgba(15, 23, 42, 0.72);
+      background: rgba(7, 17, 13, 0.85);
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 14px;
     }}
     .marca {{
       display: flex;
@@ -231,11 +239,11 @@ class PlantillaWeb:
       gap: 12px;
     }}
     .marca-icono {{
-      width: 42px;
-      height: 42px;
+      width: 44px;
+      height: 44px;
       border-radius: 12px;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(5, 150, 105, 0.08));
+      border: 1px solid rgba(52, 211, 153, 0.45);
       color: var(--primary);
       display: flex;
       align-items: center;
@@ -252,34 +260,45 @@ class PlantillaWeb:
       font-size: 0.88rem;
       margin-top: 3px;
     }}
-    .badge-capacidad {{
+    .header-badges {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }}
+    .badge-capacidad, .badge-reloj {{
       background: var(--surface-alt);
       border: 1px solid var(--border);
       padding: 8px 14px;
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--primary);
       font-weight: 600;
       display: inline-flex;
       align-items: center;
       gap: 8px;
     }}
+    .badge-reloj {{
+      color: var(--text);
+      border-color: rgba(52, 211, 153, 0.35);
+    }}
+    .badge-reloj .ico {{ color: var(--primary); }}
     nav {{
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       padding: 14px 28px;
-      background: #162033;
+      background: #091712;
       border-bottom: 1px solid var(--border);
     }}
     .nav-btn {{
       text-decoration: none;
       color: var(--muted);
-      padding: 9px 14px;
-      border-radius: 8px;
+      padding: 9px 15px;
+      border-radius: 10px;
       font-size: 0.9rem;
       font-weight: 600;
-      transition: all 0.15s ease;
+      transition: all 0.18s ease;
       border: 1px solid transparent;
       display: inline-flex;
       align-items: center;
@@ -288,20 +307,27 @@ class PlantillaWeb:
     .nav-btn:hover {{
       color: var(--text);
       background: var(--surface-alt);
+      border-color: var(--border);
     }}
     .nav-btn.activo {{
-      background: var(--primary-dark);
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
       color: #ffffff;
-      border-color: var(--primary);
+      border-color: #34d399;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
     }}
     .nav-btn.btn-salir-nav {{
       margin-left: auto;
       color: #fca5a5;
     }}
+    .nav-btn.btn-salir-nav:hover {{
+      background: rgba(220, 38, 38, 0.14);
+      border-color: rgba(239, 68, 68, 0.4);
+    }}
     .nav-btn.btn-salir-nav.activo {{
-      background: #b91c1c;
+      background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
       border-color: var(--danger);
       color: #fff;
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.28);
     }}
     main {{
       padding: 28px;
@@ -359,6 +385,7 @@ class PlantillaWeb:
     .campo input:focus, .campo select:focus {{
       outline: none;
       border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18);
     }}
     .acciones {{
       margin-top: 22px;
@@ -369,34 +396,48 @@ class PlantillaWeb:
     .btn {{
       border: none;
       padding: 10px 18px;
-      border-radius: 8px;
+      border-radius: 10px;
       font-size: 0.92rem;
       font-weight: 600;
+      letter-spacing: 0.01em;
       cursor: pointer;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 7px;
-      transition: background 0.15s ease, transform 0.1s ease;
+      transition: all 0.18s ease;
     }}
     .btn:active {{ transform: scale(0.98); }}
     .btn-primario {{
-      background: var(--primary-dark);
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
       color: #ffffff;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.3);
     }}
-    .btn-primario:hover {{ background: #0369a1; }}
+    .btn-primario:hover {{
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(5, 150, 105, 0.42);
+    }}
     .btn-secundario {{
       background: var(--surface-alt);
       color: var(--text);
       border: 1px solid var(--border);
     }}
-    .btn-secundario:hover {{ background: #314159; }}
-    .btn-peligro {{
-      background: #dc2626;
-      color: #ffffff;
+    .btn-secundario:hover {{
+      background: #1a382c;
+      border-color: rgba(52, 211, 153, 0.45);
     }}
-    .btn-peligro:hover {{ background: #b91c1c; }}
+    .btn-peligro {{
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.28);
+    }}
+    .btn-peligro:hover {{
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+      transform: translateY(-1px);
+    }}
     .btn-mini {{
       padding: 6px 10px;
       font-size: 0.8rem;
@@ -437,7 +478,7 @@ class PlantillaWeb:
       vertical-align: middle;
     }}
     th {{
-      background: #162033;
+      background: #091712;
       color: var(--muted);
       font-weight: 600;
       font-size: 0.78rem;
@@ -446,7 +487,7 @@ class PlantillaWeb:
       white-space: nowrap;
     }}
     tr:last-child td {{ border-bottom: none; }}
-    tbody tr:hover {{ background: rgba(39, 52, 73, 0.35); }}
+    tbody tr:hover {{ background: rgba(19, 42, 33, 0.6); }}
     .tag {{
       display: inline-block;
       padding: 3px 9px;
@@ -466,9 +507,9 @@ class PlantillaWeb:
       border: 1px solid rgba(148, 163, 184, 0.35);
     }}
     .tag-cat {{
-      background: rgba(56, 189, 248, 0.14);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.4);
     }}
     .inicial {{
       display: inline-flex;
@@ -477,7 +518,7 @@ class PlantillaWeb:
       width: 30px;
       height: 30px;
       border-radius: 50%;
-      background: var(--primary-dark);
+      background: linear-gradient(135deg, #10b981, #047857);
       color: #fff;
       font-weight: 700;
       font-size: 0.85rem;
@@ -511,7 +552,7 @@ class PlantillaWeb:
     .kpi .kpi-ico {{
       padding: 8px;
       border-radius: 10px;
-      background: rgba(56, 189, 248, 0.12);
+      background: rgba(16, 185, 129, 0.14);
       color: var(--primary);
     }}
     .kpi-warn .valor {{ color: var(--warn); }}
@@ -595,7 +636,7 @@ class PlantillaWeb:
       color: var(--muted);
       border: 1px dashed var(--border);
       border-radius: 10px;
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(7, 17, 13, 0.6);
     }}
     .ficha-confirmar {{
       background: var(--bg);
@@ -657,9 +698,15 @@ class PlantillaWeb:
           <p>Vector fijo (100), Matriz 3×2 y Registros Encapsulados</p>
         </div>
       </div>
-      <div class="badge-capacidad">
-        {IconosSVG.USERS}
-        <span>Vector: {agenda.cantidad} / {agenda.capacidad}</span>
+      <div class="header-badges">
+        <div class="badge-reloj" title="Hora oficial de Ecuador (UTC-5)">
+          {IconosSVG.CLOCK}
+          <span>Ecuador: <span id="reloj-ecuador">{escape(PlantillaWeb._obtener_fecha_hora_ecuador())}</span> (UTC-5)</span>
+        </div>
+        <div class="badge-capacidad">
+          {IconosSVG.USERS}
+          <span>Vector: {agenda.cantidad} / {agenda.capacidad}</span>
+        </div>
       </div>
     </header>
     <nav>
@@ -674,6 +721,42 @@ class PlantillaWeb:
       <span>Tipos: int · float · char · str · bool</span>
     </footer>
   </div>
+  <script>
+    (function () {{
+      var el = document.getElementById("reloj-ecuador");
+      if (!el || typeof Intl === "undefined") return;
+      function actualizar() {{
+        try {{
+          var ahora = new Date();
+          var fmt = new Intl.DateTimeFormat("es-EC", {{
+            timeZone: "America/Guayaquil",
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: false
+          }});
+          var partes = fmt.formatToParts(ahora);
+          var dia = "", mes = "", anio = "", hora = "", min = "", seg = "";
+          for (var i = 0; i < partes.length; i++) {{
+            var p = partes[i];
+            if (p.type === "day") dia = p.value;
+            else if (p.type === "month") mes = p.value;
+            else if (p.type === "year") anio = p.value;
+            else if (p.type === "hour") hora = p.value;
+            else if (p.type === "minute") min = p.value;
+            else if (p.type === "second") seg = p.value;
+          }}
+          if (dia && mes && anio && hora) {{
+            el.textContent = dia + "/" + mes + "/" + anio + " · " + hora + ":" + min + ":" + seg;
+          }}
+        }} catch (e) {{}}
+      }}
+      setInterval(actualizar, 1000);
+    }})();
+  </script>
 </body>
 </html>"""
 
@@ -1048,11 +1131,11 @@ class PlantillaWeb:
             <h3>{IconosSVG.STAR_SOLID} Proporción de Favoritos</h3>
             <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
               <svg width="112" height="112" viewBox="0 0 112 112" aria-label="Gráfico de favoritos">
-                <circle cx="56" cy="56" r="{radio}" fill="none" stroke="#273449" stroke-width="14"/>
+                <circle cx="56" cy="56" r="{radio}" fill="none" stroke="#132a21" stroke-width="14"/>
                 <circle cx="56" cy="56" r="{radio}" fill="none" stroke="#f59e0b" stroke-width="14"
                         stroke-dasharray="{trazo_fav:.2f} {circunferencia:.2f}"
                         transform="rotate(-90 56 56)" stroke-linecap="round"/>
-                <text x="56" y="60" text-anchor="middle" fill="#f1f5f9"
+                <text x="56" y="60" text-anchor="middle" fill="#f0fdf4"
                       font-size="16" font-weight="700">{porc_fav:.1f}%</text>
               </svg>
               <div style="font-size:0.9rem;line-height:1.8;">
@@ -1077,7 +1160,7 @@ class PlantillaWeb:
             </thead>
             <tbody>
               {filas_matriz}
-              <tr style="background:#162033;font-weight:700;">
+              <tr style="background:#091712;font-weight:700;">
                 <td>Total General</td>
                 <td>{totales_fav[0]}</td>
                 <td>{totales_fav[1]}</td>
@@ -1118,8 +1201,8 @@ class PlantillaWeb:
   <style>
     body {
       font-family: 'Segoe UI', system-ui, sans-serif;
-      background: #0f172a;
-      color: #f1f5f9;
+      background: radial-gradient(circle at top right, #063829 0%, #07110d 60%, #040a08 100%);
+      color: #f0fdf4;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1128,15 +1211,16 @@ class PlantillaWeb:
       padding: 16px;
     }
     .caja {
-      background: #1e293b;
-      border: 1px solid #334155;
+      background: #0d1d17;
+      border: 1px solid #1f4435;
       border-radius: 14px;
       padding: 32px;
       max-width: 460px;
       text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
     }
-    h1 { font-size: 1.4rem; margin-bottom: 10px; color: #38bdf8; }
-    p { color: #94a3b8; line-height: 1.5; }
+    h1 { font-size: 1.4rem; margin-bottom: 10px; color: #34d399; }
+    p { color: #9dc1b1; line-height: 1.5; }
   </style>
 </head>
 <body>
